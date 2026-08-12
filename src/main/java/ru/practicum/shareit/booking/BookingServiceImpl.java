@@ -31,8 +31,12 @@ public class BookingServiceImpl implements BookingService {
     @Override
     @Transactional
     public BookingResponseDto create(Long userId, BookingDto bookingDto) {
+        LocalDateTime now = LocalDateTime.now();
         if (!bookingDto.getEnd().isAfter(bookingDto.getStart())) {
             throw new ValidationException("End date must be after start date");
+        }
+        if (!bookingDto.getEnd().isAfter(now)) {
+            throw new ValidationException("End date must be in the future");
         }
         User booker = userRepository.findById(userId)
             .orElseThrow(() -> new NotFoundException("User not found: " + userId));
