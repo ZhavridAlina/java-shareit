@@ -101,7 +101,9 @@ public class BookingServiceImpl implements BookingService {
             case WAITING -> bookingRepository.findByBookerIdAndStatus(bookerId, BookingStatus.WAITING, SORT_BY_START_DESC);
             case REJECTED -> bookingRepository.findByBookerIdAndStatus(bookerId, BookingStatus.REJECTED, SORT_BY_START_DESC);
         };
-        return bookings.stream().map(BookingMapper::toBookingResponseDto).collect(Collectors.toList());
+        return bookings.stream()
+                        .map(BookingMapper::toBookingResponseDto)
+                        .collect(Collectors.toList());
     }
 
     @Override
@@ -118,6 +120,8 @@ public class BookingServiceImpl implements BookingService {
             case WAITING -> bookingRepository.findByItemOwnerIdAndStatus(ownerId, BookingStatus.WAITING, SORT_BY_START_DESC);
             case REJECTED -> bookingRepository.findByItemOwnerIdAndStatus(ownerId, BookingStatus.REJECTED, SORT_BY_START_DESC);
         };
-        return bookings.stream().map(BookingMapper::toBookingResponseDto).collect(Collectors.toList());
+        return bookings.stream()
+                        .map(BookingMapper::toBookingResponseDto)
+                        .collect(Collectors.toList());
     }
 }
