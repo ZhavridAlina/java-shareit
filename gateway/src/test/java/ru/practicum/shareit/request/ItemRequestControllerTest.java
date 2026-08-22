@@ -1,0 +1,75 @@
+package ru.practicum.shareit.request;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.servlet.MockMvc;
+import ru.practicum.shareit.request.dto.ItemRequestDto;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(ItemRequestController.class)
+class ItemRequestControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+    @Autowired
+    private ObjectMapper objectMapper;
+    @MockBean
+    private ItemRequestClient itemRequestClient;
+
+    @Test
+    void create_validRequest_forwardsToClient() throws Exception {
+        ItemRequestDto request = new ItemRequestDto();
+        request.setDescription("Need a drill");
+        when(itemRequestClient.create(eq(1L), any())).thenReturn(ResponseEntity.ok().build());
+
+        mockMvc.perform(post("/requests")
+                .header("X-Sharer-User-Id", 1L)
+                .contentType("application/json")
+                .content(objectMapper.writeValueAsString(request)))
+            .andExpect(status().isOk());
+
+        verify(itemRequestClient).create(eq(1L), any());
+    }
+
+    @Test
+    void create_blankDescription_rejectedWithoutCallingClient() throws Exception {
+        ItemRequestDto request = new ItemRequestDto();
+        request.setDescription("   ");
+
+        mockMvc.perform(post("/requests")
+                .header("X-Sharer-User-Id", 1L)
+                .contentType("application/json")
+                .content(objectMapper.writeValueAsString(request)))
+            .andExpect(status().isBadRequest());
+
+        verify(itemRequestClient, never()).create(any(), any());
+    }
+
+    @Test
+    void getAll_forwardsToClient() throws Exception {
+        when(itemRequestClient.getAll(1L)).thenReturn(ResponseEntity.ok().build());
+
+        mockMvc.perform(get("/requests/all").header("X-Sharer-User-Id", 1L))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void getById_forwardsToClient() throws Exception {
+        when(itemRequestClient.getById(1L, 5L)).thenReturn(ResponseEntity.ok().build());
+
+        mockMvc.perform(get("/requests/5").header("X-Sharer-User-Id", 1L))
+            .andExpect(status().isOk());
+    }
+}
