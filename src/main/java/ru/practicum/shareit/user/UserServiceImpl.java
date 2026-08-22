@@ -2,6 +2,7 @@ package ru.practicum.shareit.user;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.shareit.exception.ConflictException;
 import ru.practicum.shareit.exception.NotFoundException;
 import ru.practicum.shareit.user.dto.UserDto;
@@ -12,53 +13,57 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class UserServiceImpl implements UserService {
 
-    private final UserStorage userStorage;
+    private final UserRepository userRepository;
 
     @Override
+    @Transactional
     public UserDto create(UserDto userDto) {
-        if (userStorage.existsByEmail(userDto.getEmail())) {
+        if (userRepository.existsByEmail(userDto.getEmail())) {
             throw new ConflictException("Email already in use: " + userDto.getEmail());
         }
         User user = UserMapper.toUser(userDto);
-        return UserMapper.toUserDto(userStorage.save(user));
+        return UserMapper.toUserDto(userRepository.save(user));
     }
 
     @Override
+    @Transactional
     public UserDto update(Long id, UserDto userDto) {
-        User existing = userStorage.findById(id)
+        User existing = userRepository.findById(id)
             .orElseThrow(() -> new NotFoundException("User not found: " + id));
         if (userDto.getName() != null) {
             existing.setName(userDto.getName());
         }
         if (userDto.getEmail() != null) {
-            if (userStorage.existsByEmailAndIdNot(userDto.getEmail(), id)) {
+            if (userRepository.existsByEmailAndIdNot(userDto.getEmail(), id)) {
                 throw new ConflictException("Email already in use: " + userDto.getEmail());
             }
             existing.setEmail(userDto.getEmail());
         }
-        return UserMapper.toUserDto(userStorage.update(existing));
+        return UserMapper.toUserDto(userRepository.save(existing));
     }
 
     @Override
     public UserDto getById(Long id) {
-        return userStorage.findById(id)
+        return userRepository.findById(id)
             .map(UserMapper::toUserDto)
             .orElseThrow(() -> new NotFoundException("User not found: " + id));
     }
 
     @Override
     public List<UserDto> getAll() {
-        return userStorage.findAll().stream()
+        return userRepository.findAll().stream()
             .map(UserMapper::toUserDto)
             .collect(Collectors.toList());
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
-        userStorage.findById(id)
+        userRepository.findById(id)
             .orElseThrow(() -> new NotFoundException("User not found: " + id));
-        userStorage.delete(id);
+        userRepository.deleteById(id);
     }
 }
