@@ -12,6 +12,7 @@ import ru.practicum.shareit.request.dto.ItemRequestResponseDto;
 import ru.practicum.shareit.user.UserRepository;
 import ru.practicum.shareit.user.model.User;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -27,6 +28,8 @@ class ItemRequestServiceImplTest {
     private UserRepository userRepository;
     @Autowired
     private ItemRepository itemRepository;
+    @Autowired
+    private ItemRequestRepository itemRequestRepository;
 
     private User saveUser(String name, String email) {
         User user = new User();
@@ -65,6 +68,7 @@ class ItemRequestServiceImplTest {
         User responder = saveUser("Responder", "responder2@example.com");
         ItemRequestResponseDto first = itemRequestService.create(requestor.getId(), newRequestDto("Need a drill"));
         ItemRequestResponseDto second = itemRequestService.create(requestor.getId(), newRequestDto("Need a hammer"));
+        backdateCreated(first.getId(), LocalDateTime.now().minusMinutes(1));
 
         Item item = new Item();
         item.setName("Drill");
@@ -116,5 +120,11 @@ class ItemRequestServiceImplTest {
         User viewer = saveUser("Viewer", "viewer5@example.com");
         assertThatThrownBy(() -> itemRequestService.getById(viewer.getId(), 999L))
             .isInstanceOf(NotFoundException.class);
+    }
+
+    private void backdateCreated(Long requestId, LocalDateTime created) {
+        ItemRequest request = itemRequestRepository.findById(requestId).orElseThrow();
+        request.setCreated(created);
+        itemRequestRepository.save(request);
     }
 }

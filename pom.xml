@@ -43,7 +43,6 @@
 					<version>3.1.2</version>
 					<configuration>
 						<configLocation>${maven.multiModuleProjectDirectory}/checkstyle.xml</configLocation>
-						<propertyExpansion>rootdir=${maven.multiModuleProjectDirectory}</propertyExpansion>
 						<failOnViolation>true</failOnViolation>
 						<logViolationsToConsole>true</logViolationsToConsole>
 						<includeTestSourceDirectory>true</includeTestSourceDirectory>
