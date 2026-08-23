@@ -58,6 +58,16 @@ class ItemRequestControllerTest {
     }
 
     @Test
+    void getOwn_forwardsToClient() throws Exception {
+        when(itemRequestClient.getOwn(1L)).thenReturn(ResponseEntity.ok().build());
+
+        mockMvc.perform(get("/requests").header("X-Sharer-User-Id", 1L))
+            .andExpect(status().isOk());
+
+        verify(itemRequestClient).getOwn(1L);
+    }
+
+    @Test
     void getAll_forwardsToClient() throws Exception {
         when(itemRequestClient.getAll(1L)).thenReturn(ResponseEntity.ok().build());
 

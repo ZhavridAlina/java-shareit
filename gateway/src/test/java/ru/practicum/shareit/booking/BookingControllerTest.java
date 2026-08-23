@@ -17,6 +17,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -90,5 +91,37 @@ class BookingControllerTest {
 
         mockMvc.perform(get("/bookings").header("X-Sharer-User-Id", 1L))
             .andExpect(status().isOk());
+    }
+
+    @Test
+    void approve_forwardsToClient() throws Exception {
+        when(bookingClient.approve(1L, 1L, true)).thenReturn(ResponseEntity.ok().build());
+
+        mockMvc.perform(patch("/bookings/1")
+                .header("X-Sharer-User-Id", 1L)
+                .param("approved", "true"))
+            .andExpect(status().isOk());
+
+        verify(bookingClient).approve(1L, 1L, true);
+    }
+
+    @Test
+    void getById_forwardsToClient() throws Exception {
+        when(bookingClient.getById(1L, 1L)).thenReturn(ResponseEntity.ok().build());
+
+        mockMvc.perform(get("/bookings/1").header("X-Sharer-User-Id", 1L))
+            .andExpect(status().isOk());
+
+        verify(bookingClient).getById(1L, 1L);
+    }
+
+    @Test
+    void getAllByOwner_forwardsToClient() throws Exception {
+        when(bookingClient.getAllByOwner(eq(1L), eq(BookingState.ALL))).thenReturn(ResponseEntity.ok().build());
+
+        mockMvc.perform(get("/bookings/owner").header("X-Sharer-User-Id", 1L))
+            .andExpect(status().isOk());
+
+        verify(bookingClient).getAllByOwner(1L, BookingState.ALL);
     }
 }
