@@ -10,9 +10,13 @@ import org.springframework.test.web.servlet.MockMvc;
 import ru.practicum.shareit.user.dto.UserDto;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -69,5 +73,49 @@ class UserControllerTest {
             .andExpect(status().isBadRequest());
 
         verify(userClient, times(0)).create(any());
+    }
+
+    @Test
+    void update_forwardsToClient() throws Exception {
+        UserDto request = new UserDto();
+        request.setName("Johnny");
+        when(userClient.update(anyLong(), any())).thenReturn(ResponseEntity.ok().build());
+
+        mvc.perform(patch("/users/1")
+                .contentType("application/json")
+                .content(objectMapper.writeValueAsString(request)))
+            .andExpect(status().isOk());
+
+        verify(userClient, times(1)).update(1L, request);
+    }
+
+    @Test
+    void getById_forwardsToClient() throws Exception {
+        when(userClient.getById(anyLong())).thenReturn(ResponseEntity.ok().build());
+
+        mvc.perform(get("/users/1"))
+            .andExpect(status().isOk());
+
+        verify(userClient, times(1)).getById(1L);
+    }
+
+    @Test
+    void getAll_forwardsToClient() throws Exception {
+        when(userClient.getAll()).thenReturn(ResponseEntity.ok().build());
+
+        mvc.perform(get("/users"))
+            .andExpect(status().isOk());
+
+        verify(userClient, times(1)).getAll();
+    }
+
+    @Test
+    void delete_forwardsToClient() throws Exception {
+        when(userClient.delete(anyLong())).thenReturn(ResponseEntity.ok().build());
+
+        mvc.perform(delete("/users/1"))
+            .andExpect(status().isOk());
+
+        verify(userClient, times(1)).delete(1L);
     }
 }

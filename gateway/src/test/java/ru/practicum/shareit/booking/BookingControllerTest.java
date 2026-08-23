@@ -12,11 +12,13 @@ import ru.practicum.shareit.booking.dto.BookItemRequestDto;
 import java.time.LocalDateTime;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -91,5 +93,45 @@ class BookingControllerTest {
             .andExpect(status().isBadRequest());
 
         verify(bookingClient, times(0)).getAllByBooker(anyLong(), any());
+    }
+
+    @Test
+    void getAllByBooker_validState_forwardsToClient() throws Exception {
+        when(bookingClient.getAllByBooker(anyLong(), any())).thenReturn(ResponseEntity.ok().build());
+
+        mvc.perform(get("/bookings").header("X-Sharer-User-Id", 1L).param("state", "ALL"))
+            .andExpect(status().isOk());
+
+        verify(bookingClient, times(1)).getAllByBooker(1L, BookingState.ALL);
+    }
+
+    @Test
+    void getAllByOwner_forwardsToClient() throws Exception {
+        when(bookingClient.getAllByOwner(anyLong(), any())).thenReturn(ResponseEntity.ok().build());
+
+        mvc.perform(get("/bookings/owner").header("X-Sharer-User-Id", 1L).param("state", "WAITING"))
+            .andExpect(status().isOk());
+
+        verify(bookingClient, times(1)).getAllByOwner(1L, BookingState.WAITING);
+    }
+
+    @Test
+    void approve_forwardsToClient() throws Exception {
+        when(bookingClient.approve(anyLong(), anyLong(), anyBoolean())).thenReturn(ResponseEntity.ok().build());
+
+        mvc.perform(patch("/bookings/1").header("X-Sharer-User-Id", 1L).param("approved", "true"))
+            .andExpect(status().isOk());
+
+        verify(bookingClient, times(1)).approve(1L, 1L, true);
+    }
+
+    @Test
+    void getById_forwardsToClient() throws Exception {
+        when(bookingClient.getById(anyLong(), anyLong())).thenReturn(ResponseEntity.ok().build());
+
+        mvc.perform(get("/bookings/1").header("X-Sharer-User-Id", 1L))
+            .andExpect(status().isOk());
+
+        verify(bookingClient, times(1)).getById(1L, 1L);
     }
 }
