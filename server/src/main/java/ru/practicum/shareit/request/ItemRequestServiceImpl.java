@@ -42,7 +42,7 @@ public class ItemRequestServiceImpl implements ItemRequestService {
             throw new NotFoundException("User not found: " + userId);
         }
         List<ItemRequest> requests = itemRequestRepository.findByRequestorIdOrderByCreatedDesc(userId);
-        return toDtosWithItems(requests);
+        return buildRequestsWithItems(requests);
     }
 
     @Override
@@ -51,7 +51,7 @@ public class ItemRequestServiceImpl implements ItemRequestService {
             throw new NotFoundException("User not found: " + userId);
         }
         List<ItemRequest> requests = itemRequestRepository.findByRequestorIdNotOrderByCreatedDesc(userId);
-        return toDtosWithItems(requests);
+        return buildRequestsWithItems(requests);
     }
 
     @Override
@@ -65,7 +65,7 @@ public class ItemRequestServiceImpl implements ItemRequestService {
         return ItemRequestMapper.toItemRequestDto(itemRequest, items);
     }
 
-    private List<ItemRequestDto> toDtosWithItems(List<ItemRequest> requests) {
+    private List<ItemRequestDto> buildRequestsWithItems(List<ItemRequest> requests) {
         List<Long> requestIds = requests.stream().map(ItemRequest::getId).collect(Collectors.toList());
         Map<Long, List<Item>> itemsByRequest = itemRepository.findByRequestIdIn(requestIds).stream()
             .collect(Collectors.groupingBy(Item::getRequestId));
